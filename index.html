@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BYOK Mermaid Editor</title>
+<style>
+  body { font-family: system-ui; margin: 0; background: #0b1020; color: #eaf0ff; }
+  .wrap { max-width: 1100px; margin: 20px auto; padding: 0 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  textarea { width: 100%; min-height: 70vh; background: #0f1733; color: #eaf0ff; border: 1px solid #304173; border-radius: 10px; padding: 10px; }
+  #out { background: #141b33; border: 1px solid #2a355d; border-radius: 10px; min-height: 70vh; overflow: auto; padding: 10px; }
+  button { border: 1px solid #304173; background: #2d6cdf; color: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+</style>
+<div class="wrap">
+  <h1>Mermaid図エディタ</h1>
+  <p><button id="render">Render</button> <button id="save">Save</button></p>
+  <div class="grid">
+    <textarea id="src">graph TD
+A[Start] --> B{Decision}
+B -->|Yes| C[Done]
+B -->|No| D[Retry]</textarea>
+    <div id="out"></div>
+  </div>
+</div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false });
+  const KEY = "byok-mermaid-src-v1";
+  const src = document.getElementById("src");
+  src.value = localStorage.getItem(KEY) || src.value;
+  async function render() {
+    const { svg } = await mermaid.render(`m-${Date.now()}`, src.value);
+    document.getElementById("out").innerHTML = svg;
+  }
+  document.getElementById("render").onclick = render;
+  document.getElementById("save").onclick = () => localStorage.setItem(KEY, src.value);
+  render();
+</script>
